@@ -538,6 +538,11 @@ for line in log.read_text().splitlines():
         qmldir = pathlib.Path(single.group(1), 'qmldir')
         if qmldir.is_file() and re.search(rf'^singleton {single.group(3)} (\S+ )?{single.group(2)}\.qml$', qmldir.read_text(), re.M):
             continue
+    # Fedora's plasma-pa and libplasma register these at runtime only, so their
+    # .qmltypes do not declare them; plasmashell still loads them.
+    if re.search(r'(PA\.(SinkModel|SourceModel|SourceOutputModel)|GlobalConfigSkeleton|QList<Plasma::Applet\*>)', line) and \
+            re.search(r'\[(import|unresolved-type)\]$', line):
+        continue
     kept.append(line)
 log.write_text('\n'.join(kept) + ('\n' if kept else ''))
 PYLINT
