@@ -65,7 +65,8 @@ QtObject {
     function setProfile(value) {
         if (Backend.preview || busy || !profiles.includes(value)) return;
         busy = true;
-        runner.run("powerprofilesctl set " + RuntimePaths.quote(value), result => root.finish(result));
+        // Over D-Bus: Fedora's tuned-ppd has no powerprofilesctl.
+        runner.run(helper("profile " + RuntimePaths.quote(value), false), result => root.finish(result));
     }
     function toggleCamera() {
         if (Backend.preview || busy || !cameraAvailable) return;

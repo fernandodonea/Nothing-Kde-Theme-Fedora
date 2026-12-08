@@ -70,20 +70,45 @@ def extra_sources():
         return None
 
 
+# Fedora runs tuned-ppd, which serves the power-profiles D-Bus API but ships no
+# powerprofilesctl; the D-Bus API works with power-profiles-daemon as well.
+PROFILE_SERVICES = (('org.freedesktop.UPower.PowerProfiles', '/org/freedesktop/UPower/PowerProfiles'),
+                    ('net.hadess.PowerProfiles', '/net/hadess/PowerProfiles'))
+PROFILE_NAMES = ('power-saver', 'balanced', 'performance')
+
+
+def power_profiles():
+    """The daemon's profiles and the active one, or ([], '') without a daemon."""
+    for name, path in PROFILE_SERVICES:
+        try:
+            query = ['busctl', '--system', '--json=short', 'get-property', name, path, name]
+            listed = json.loads(run(query + ['Profiles']).stdout)['data']
+            active = json.loads(run(query + ['ActiveProfile']).stdout)['data']
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError):
+            continue
+        profiles = [entry.get('Profile', {}).get('data') for entry in listed if isinstance(entry, dict)]
+        return [p for p in PROFILE_NAMES if p in profiles], active if active in PROFILE_NAMES else ''
+    return [], ''
+
+
+def set_power_profile(profile):
+    if profile not in PROFILE_NAMES:
+        raise ValueError('unknown-profile')
+    for name, path in PROFILE_SERVICES:
+        # Switching is allowed for the active local user by the daemon's polkit policy.
+        if run(['busctl', '--system', 'set-property', name, path, name, 'ActiveProfile', 's', profile],
+               check=False).returncode == 0:
+            return
+    raise RuntimeError('command-failed')
+
+
 def status():
     cam = cameras()
     authorized = [(p / 'authorized').read_text().strip() == '1' for p in cam]
     nodes = capture_nodes()
     extras = extra_sources()
     denied = bool(nodes) and all(stat.S_IMODE(p.stat().st_mode) == 0 for p in nodes)
-    profiles = []
-    profile = ''
-    try:
-        listing = run(['powerprofilesctl', 'list']).stdout
-        profiles = re.findall(r'^\s*\*?\s*(power-saver|balanced|performance):\s*$', listing, re.M)
-        profile = run(['powerprofilesctl', 'get']).stdout.strip()
-    except (OSError, RuntimeError):
-        pass
+    profiles, profile = power_profiles()
     mic_tools = all(shutil.which(tool) for tool in ('pkexec', 'pactl', 'getfacl', 'setfacl', 'udevadm', 'runuser', 'systemctl'))
     legacy_capture = Path('/dev/dsp').exists() or Path('/dev/audio').exists()
     return {'cameraAvailable': bool(cam) and bool(shutil.which('pkexec')), 'cameraBlocked': bool(cam) and not any(authorized),
@@ -250,6 +275,11 @@ def main():
     try:
         if sys.argv[1:] == ['status']:
             print(json.dumps(status()))
+            return 0
+        if len(sys.argv) == 3 and sys.argv[1] == 'profile':
+            # The power-profiles daemon authorizes the switch itself: no pkexec.
+            set_power_profile(sys.argv[2])
+            print(json.dumps({'ok': True}))
             return 0
         if os.geteuid() != 0:
             raise RuntimeError('authorization-required')

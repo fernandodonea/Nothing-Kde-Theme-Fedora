@@ -167,7 +167,8 @@ PlasmoidItem {
             // Round the daemon's profiles: saver, balanced, performance.
             const list = powerProfiles.profiles.map(p => p.Profile ?? p).filter(p => typeof p === "string");
             const next = list[(list.indexOf(powerProfiles.activeProfile) + 1) % Math.max(1, list.length)];
-            if (next) shell.connectSource("powerprofilesctl set " + next.replace(/[^a-z-]/g, ""));
+            // Over D-Bus: Fedora's tuned-ppd has no powerprofilesctl.
+            if (next) shell.connectSource("busctl --system set-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile s " + next.replace(/[^a-z-]/g, ""));
             break;
         }
         case "hotspot":

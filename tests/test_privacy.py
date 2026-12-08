@@ -138,5 +138,55 @@ class MicrophoneTests(unittest.TestCase):
         setter.assert_not_called()
 
 
+
+class PowerProfileTests(unittest.TestCase):
+    """Fedora's tuned-ppd: profiles come over D-Bus, never from powerprofilesctl."""
+    LISTED = json.dumps({'type': 'aa{sv}', 'data': [
+        {'Profile': {'type': 's', 'data': 'performance'}, 'Driver': {'type': 's', 'data': 'tuned'}},
+        {'Profile': {'type': 's', 'data': 'power-saver'}, 'Driver': {'type': 's', 'data': 'tuned'}},
+        {'Profile': {'type': 's', 'data': 'balanced'}, 'Driver': {'type': 's', 'data': 'tuned'}}]})
+
+    def fake(self, calls, upower=True):
+        def run(args, check=True, input=None):
+            calls.append(args)
+            if 'org.freedesktop.UPower.PowerProfiles' in args and not upower:
+                raise RuntimeError('command-failed')
+            if args[-1] == 'Profiles': return SimpleNamespace(stdout=self.LISTED, returncode=0)
+            if args[-1] == 'ActiveProfile': return SimpleNamespace(stdout='{"type":"s","data":"balanced"}', returncode=0)
+            return SimpleNamespace(stdout='', returncode=0)
+        return run
+
+    def test_reads_profiles_over_dbus_in_order(self):
+        calls = []
+        with patch.object(privacy, 'run', side_effect=self.fake(calls)):
+            self.assertEqual(privacy.power_profiles(), (['power-saver', 'balanced', 'performance'], 'balanced'))
+        self.assertTrue(all(call[0] == 'busctl' and '--system' in call for call in calls))
+
+    def test_falls_back_to_the_hadess_name(self):
+        calls = []
+        with patch.object(privacy, 'run', side_effect=self.fake(calls, upower=False)):
+            self.assertEqual(privacy.power_profiles()[1], 'balanced')
+        self.assertIn('net.hadess.PowerProfiles', calls[-1])
+
+    def test_no_daemon_means_no_profiles(self):
+        with patch.object(privacy, 'run', side_effect=RuntimeError('command-failed')):
+            self.assertEqual(privacy.power_profiles(), ([], ''))
+
+    def test_switch_sets_the_property_and_rejects_unknown_names(self):
+        calls = []
+        with patch.object(privacy, 'run', side_effect=self.fake(calls)):
+            privacy.set_power_profile('performance')
+            with self.assertRaises(ValueError):
+                privacy.set_power_profile("performance'; rm -rf ~")
+        self.assertEqual(calls, [['busctl', '--system', 'set-property', 'org.freedesktop.UPower.PowerProfiles',
+                                  '/org/freedesktop/UPower/PowerProfiles', 'org.freedesktop.UPower.PowerProfiles',
+                                  'ActiveProfile', 's', 'performance']])
+
+    def test_no_powerprofilesctl_anywhere(self):
+        for path in ('runtime/privacy.py', 'plasmoids/com.nothingplasma.panel/contents/island/ui/ControlHub.qml',
+                     'widgets/packages/toggles/contents/ui/main.qml'):
+            code = [line for line in (ROOT / path).read_text().splitlines() if not line.strip().startswith(('#', '//'))]
+            self.assertNotIn('powerprofilesctl', '\n'.join(code), path)
+
 if __name__ == '__main__':
     unittest.main()
