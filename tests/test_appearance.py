@@ -23,22 +23,37 @@ class AppearanceTests(unittest.TestCase):
             defaults = (ROOT / f'plasma/look-and-feel/com.nothingplasma.{mode}/contents/defaults').read_text()
             self.assertIn('org.glassy.decoration', defaults)
 
-    def test_without_pacman_glassy_takes_what_is_installed(self):
-        # Outside Arch nothing is installed: the plugins decide, and a missing one stops only Glassy.
-        with tempfile.TemporaryDirectory() as root:
-            plugins = Path(root) / 'qt6/plugins'
-            (plugins / 'styles').mkdir(parents=True)
-            (plugins / 'styles/libkvantum.so').touch()
-            with patch.object(app.shutil, 'which', return_value=None), \
-                 patch.object(app, 'QT6_PLUGINS', (str(plugins),)), patch.object(app, 'run') as run:
+    def test_fedora_packages_installed_through_dnf(self):
+        # rpm decides what is installed; dnf installs only what is missing, and a refusal stops only Glassy.
+        installed = {'kvantum', 'cmake'}
+        def fake_run(*args, check=True):
+            return type('R', (), {'returncode': 0 if args[-1] in installed else 1})()
+        def which(name): return '/usr/bin/' + name
+        with tempfile.TemporaryDirectory() as data:
+            with patch.object(app.shutil, 'which', side_effect=which), patch.object(app, 'run', side_effect=fake_run), \
+                 patch.object(app, 'save'), patch.object(app, 'DATA', Path(data)), \
+                 patch.object(app.subprocess, 'run') as dnf:
+                dnf.return_value.returncode = 1
+                state = {}
                 with self.assertRaises(app.MissingDependencies) as missing:
-                    app.dependencies({})
-                self.assertIn('Aurorae', str(missing.exception))
-                self.assertNotIn('Kvantum', str(missing.exception))
-                (plugins / 'org.kde.kdecoration3').mkdir()
-                (plugins / 'org.kde.kdecoration3/org.kde.kwin.aurorae.so').touch()
+                    app.dependencies(state)
+                command = dnf.call_args.args[0]
+                self.assertEqual(command[:3], ['/usr/bin/pkexec', '/usr/bin/dnf', 'install'])
+                self.assertIn('aurorae', command)
+                self.assertIn('qt6-qttools-devel', command)
+                self.assertNotIn('kvantum', command)
+                self.assertNotIn('cmake', command)
+                self.assertIn('sudo dnf install', str(missing.exception))
+                self.assertTrue(state['packages']['kvantum']['preexisting'])
+                self.assertFalse(state['packages']['aurorae']['installed_by_us'])
+                # Everything present: nothing is installed.
+                installed.update(app.STYLE_PACKAGES + app.BUILD_PACKAGES)
+                dnf.reset_mock()
                 app.dependencies({})
-                run.assert_not_called()
+                dnf.assert_not_called()
+        with patch.object(app.shutil, 'which', return_value=None):
+            with self.assertRaises(app.MissingDependencies):
+                app.dependencies({})
         # install.sh goes on without Glassy on status 3 and stops on any other failure.
         install = (ROOT / 'install.sh').read_text()
         self.assertIn('if (( appearance_status == 3 )); then', install)

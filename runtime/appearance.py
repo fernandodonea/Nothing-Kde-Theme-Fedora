@@ -150,10 +150,14 @@ class MissingDependencies(ValueError):
     """Glassy cannot run here yet; the rest of Nothing KDE can (exit status 3)."""
 
 
-# Without pacman, the plugins themselves show what is installed, whichever
-# package manager put them there.
-QT6_PLUGINS = ('/usr/lib/qt6/plugins', '/usr/lib64/qt6/plugins', '/usr/lib/*-linux-gnu/qt6/plugins')
-QT5_PLUGINS = ('/usr/lib/qt/plugins', '/usr/lib64/qt5/plugins', '/usr/lib/*-linux-gnu/qt5/plugins')
+# Fedora's Qt 6 plugin directory; the Qt 5 one is only for --qt5.
+QT6_PLUGINS = ('/usr/lib64/qt6/plugins',)
+QT5_PLUGINS = ('/usr/lib64/qt5/plugins',)
+# Fedora packages: the style engines, and what building Glassy Settings needs
+# (Fedora splits headers into -devel packages).
+STYLE_PACKAGES = ('kvantum', 'aurorae')
+BUILD_PACKAGES = ('cmake', 'gcc-c++', 'qt6-qtbase-devel', 'qt6-qttools-devel',
+                  'kf6-kconfig-devel', 'kf6-kconfigwidgets-devel', 'kf6-ki18n-devel')
 
 
 def plugin_present(roots, *names):
@@ -161,36 +165,34 @@ def plugin_present(roots, *names):
     return any(Path(root, name).is_file() for root in found for name in names)
 
 
+def rpm_installed(name):
+    # --whatprovides also accepts a renamed or replacing package.
+    return run('rpm', '-q', '--whatprovides', name, check=False).returncode == 0
+
+
 def dependencies(state, qt5=False):
-    if not shutil.which('pacman'):
-        wanted = {'Kvantum for Qt 6': plugin_present(QT6_PLUGINS, 'styles/libkvantum.so'),
-                  'Aurorae': plugin_present(QT6_PLUGINS, 'org.kde.kdecoration3/org.kde.kwin.aurorae.so',
-                                            'org.kde.kdecoration2/org.kde.kwin.aurorae.so')}
-        if qt5: wanted['Kvantum for Qt 5'] = plugin_present(QT5_PLUGINS, 'styles/libkvantum.so')
-        missing = [name for name, present in wanted.items() if not present]
-        if missing:
-            raise MissingDependencies('Glassy needs ' + ' and '.join(missing) + ': install them with your '
-                                      "distribution's package manager, then run ./install.sh --appearance install. Nothing was changed.")
-        return
-    names = ['kvantum', 'aurorae'] + (['kvantum-qt5'] if qt5 else [])
-    # Verified Arch providers; only source-build tools, never a new style engine.
+    if not shutil.which('rpm') or not shutil.which('dnf'):
+        raise MissingDependencies('This fork is for Fedora: rpm and dnf were not found. Nothing was changed.')
+    names = list(STYLE_PACKAGES) + (['kvantum-qt5'] if qt5 else [])
+    # Only source-build tools beyond the two style engines, never a new style engine.
     if state.get('settings_build') != settings_signature() or not (DATA/'nothing-plasma/bin/glassy-settings').is_file():
-        if not shutil.which('cmake'): names.append('cmake')
-        if not shutil.which('c++'): names.append('gcc')
+        names += BUILD_PACKAGES
     missing = []
     packages = state.setdefault('packages', {})
     for name in names:
-        # -T also accepts installed providers (e.g. an existing -git package).
-        present = run('pacman', '-T', name, check=False).returncode == 0
+        present = rpm_installed(name)
         packages.setdefault(name, {'preexisting': present, 'installed_by_us': False})
-        if not present:
-            run('pacman', '-Si', name)  # Only verified official repository packages.
-            missing.append(name)
+        if not present: missing.append(name)
     save(state)
     if missing:
+        print('Glassy needs these Fedora packages: ' + ' '.join(missing))
         escalator = shutil.which('pkexec') or shutil.which('sudo')
         if not escalator: raise ValueError('Missing packages: ' + ', '.join(missing) + '; no authentication helper found')
-        subprocess.run([escalator, '/usr/bin/pacman', '-S', '--needed', *missing], check=True)
+        # dnf asks before installing; only the Fedora repositories you have enabled are used.
+        if subprocess.run([escalator, '/usr/bin/dnf', 'install', *missing]).returncode != 0 or \
+                not all(rpm_installed(name) for name in missing):
+            raise MissingDependencies('Install them with: sudo dnf install ' + ' '.join(missing)
+                                      + ', then run ./install.sh --appearance install. Nothing was changed.')
         for name in missing: packages[name]['installed_by_us'] = True
         save(state)
 
@@ -326,11 +328,10 @@ def install_settings_tool(state):
     signature = settings_signature()
     if state.get('settings_build') != signature or not binary.is_file():
         if not shutil.which('cmake') or not shutil.which('c++'):
-            # Arch gets the build tools above; elsewhere the utility waits for them.
-            if not shutil.which('pacman'):
-                print('Glassy Settings skipped: building it needs cmake and a C++ compiler. Glassy itself is installed.')
-                return
-            raise ValueError('Building the native Glassy settings utility requires cmake and a C++ compiler (build tools only).')
+            # dependencies() installs the build tools; if they are still missing, only the utility waits.
+            print('Glassy Settings skipped: building it needs sudo dnf install ' + ' '.join(BUILD_PACKAGES)
+                  + '. Glassy itself is installed.')
+            return
         with tempfile.TemporaryDirectory(prefix='glassy-settings-build-') as directory:
             subprocess.run(['cmake','-S',str(source),'-B',directory,'-DCMAKE_BUILD_TYPE=Release'],check=True)
             subprocess.run(['cmake','--build',directory,'-j2'],check=True)
