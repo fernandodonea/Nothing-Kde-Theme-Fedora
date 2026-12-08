@@ -1,7 +1,9 @@
 // The dock's app launcher in a plain window, fed by this system's real KMenu
 // folders and KRunner search, without installing the panel. Run it through
 // tests/launcher-preview.sh. Clicking an app really launches it; pinning,
-// launch counts and settings stay in this window and are not saved.
+// launch counts and settings stay in this window and are not saved. The gear
+// opens the launcher settings, as in the panel; their Meta-key switch and
+// shortcut only change here.
 import QtQuick
 import QtQuick.Window
 import org.kde.plasma.private.kicker as Kicker
@@ -15,7 +17,8 @@ Window {
     readonly property bool shooting: shotDir.length > 0
     readonly property bool light: Qt.application.arguments.indexOf("--light") >= 0
     readonly property bool flat: Qt.application.arguments.indexOf("--flat") >= 0
-    width: 600; height: 470
+    property bool showSettings: false
+    width: 600; height: showSettings ? 560 : 470
     visible: true
     color: "transparent"
     title: "Nothing launcher preview"
@@ -71,6 +74,14 @@ Window {
         id: config
         property bool launcherFolders: !window.flat
         property string launcherUsage: "{}"
+        property var hiddenApplications: []
+        property bool dockCurrentDesktopOnly: false
+        property bool dockCurrentScreenOnly: false
+    }
+    QtObject {
+        id: shortcuts
+        property string globalShortcutSequence: ""
+        function setGlobalShortcut(sequence) { globalShortcutSequence = String(sequence); }
     }
     QtObject {
         id: dock
@@ -84,10 +95,22 @@ Window {
         color: Island.Theme.surface
         border.width: 1
         border.color: Island.Theme.outline
+        Components.LauncherSettingsPage {
+            id: settingsPage
+            anchors.fill: parent
+            visible: window.showSettings
+            appsModel: window.allAppsModel
+            panelConfig: config
+            shortcutController: shortcuts
+            onBackRequested: window.showSettings = false
+            onEditFoldersRequested: menuEditor.runMenuEditor()
+        }
         Components.LauncherPage {
             id: page
             anchors.fill: parent
-            active: true
+            visible: !window.showSettings
+            active: !window.showSettings
+            hiddenApps: config.hiddenApplications
             appsModel: window.allAppsModel
             categories: window.appCategories
             runnerModel: searchRunner
@@ -100,6 +123,8 @@ Window {
                 dock.launcherList = list;
             }
             onEditFoldersRequested: menuEditor.runMenuEditor()
+            onSettingsRequested: window.showSettings = true
+            onSystemSettingsRequested: console.info("the real launcher would open System Settings here")
             onLaunched: console.info("launched; the real launcher would close here")
         }
     }
@@ -123,6 +148,10 @@ Window {
         ScriptAction { script: page.closeFolder() }
         PauseAnimation { duration: 300 }
         ScriptAction { script: shots.grab("after-back") }
+        PauseAnimation { duration: 200 }
+        ScriptAction { script: window.showSettings = true }
+        PauseAnimation { duration: 400 }
+        ScriptAction { script: shots.grab("settings") }
         PauseAnimation { duration: 300 }
         ScriptAction { script: Qt.quit() }
     }

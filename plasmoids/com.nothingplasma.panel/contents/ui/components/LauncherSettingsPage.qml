@@ -37,7 +37,11 @@ Item {
     }
 
     function refreshMetaShortcut() {
-        if (Island.Backend.preview || root.metaBusy) return
+        if (Island.Backend.preview) {
+            root.metaStatus = root.metaEnabled ? Island.Cfg.t("META KEY ENABLED") : Island.Cfg.t("META KEY DISABLED")
+            return
+        }
+        if (root.metaBusy) return
         exec.run(root.helperCommand("launcher-meta status"), function(r) {
             root.metaEnabled = r.exitCode === 0 && r.stdout.trim() === "on"
             root.metaStatus = r.exitCode === 0 ? (root.metaEnabled ? Island.Cfg.t("META KEY ENABLED") : Island.Cfg.t("META KEY DISABLED")) : Island.Cfg.t("META STATUS UNAVAILABLE")
@@ -46,6 +50,12 @@ Item {
 
     function setMetaShortcut(enabled) {
         if (root.metaBusy) return
+        // Tests and tests/launcher-preview.sh must not change the real shortcut.
+        if (Island.Backend.preview) {
+            root.metaEnabled = enabled
+            root.metaStatus = enabled ? Island.Cfg.t("META KEY ENABLED") : Island.Cfg.t("META KEY DISABLED")
+            return
+        }
         root.metaBusy = true
         root.metaStatus = enabled ? Island.Cfg.t("ENABLING META…") : Island.Cfg.t("DISABLING META…")
         exec.run(root.helperCommand("launcher-meta " + (enabled ? "on" : "off")), function(r) {
