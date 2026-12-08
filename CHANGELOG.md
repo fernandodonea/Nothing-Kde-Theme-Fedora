@@ -5,6 +5,20 @@ candidates are `X.Y.Z-rcN`. The format follows [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+### Changed
+- Fedora 45 KDE Plasma only. Every D-Bus call uses Fedora's `qdbus-qt6`, so no `qdbus6`
+  alias or symlink is needed; the island's lock button uses `loginctl lock-session`.
+- Power profiles are read and switched over D-Bus instead of `powerprofilesctl`, which
+  Fedora's `tuned-ppd` does not ship: the island's power card and the Quick Toggles widget work
+  on a stock Fedora install.
+- Glassy installs `kvantum`, `aurorae` and the Glassy Settings build packages through `dnf`
+  (asking first) instead of pacman.
+- The installer checks for Fedora and prints the exact `sudo dnf install` line for a missing
+  tool or Plasma component, and warns when no power-profiles service is running.
+- Qt 6 tools are found under Fedora's names and paths (`qmlformat-qt6`, `qmllint-qt6`,
+  `qmltestrunner-qt6`, `/usr/lib64/qt6`), never Fedora's Qt 5 ones in `/usr/bin`.
+- CI runs in a Fedora 45 container.
+
 ## [1.0.1] - 2026-10-23
 
 ### Changed

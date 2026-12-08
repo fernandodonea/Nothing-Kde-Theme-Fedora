@@ -21,18 +21,38 @@ Turkish, with no daemon of its own.
 
 ## Install
 
+This fork is for **Fedora 45 KDE Plasma** only.
+
 | | Supported | Tested with |
 | --- | --- | --- |
-| Plasma | 6.7 and 6.8 | 6.7.5, 6.8.0 |
-| Qt | 6.10 or later | 6.11, 6.12 |
-| KDE Frameworks | 6 | 6.31 |
-| Kvantum (Glassy) | 1.1 | 1.1.8 |
+| Distribution | Fedora 45 KDE Plasma | Fedora 45, ThinkPad T14 Gen 6 |
+| Plasma | 6.8 | 6.8.4 |
+| Qt | 6.11 | 6.11.2 |
+| KDE Frameworks | 6 | 6.32 |
+| Kvantum (Glassy) | 1.1 | 1.1.6 |
 | Session | Wayland | Wayland; X11 is untested |
-| Distribution | Arch Linux, CachyOS; others untested | CachyOS. Elsewhere, install Kvantum and Aurorae first for Glassy; without them the installer skips Glassy |
 
-It also needs Python 3, `kpackagetool6` and `qdbus6`. The island is built on Plasma's own
-components (plasma-nm, plasma-pa, bluez-qt, PowerDevil, libksysguard), and `install.sh` warns
-about any that are missing. KDE Connect and `powerprofilesctl` are optional.
+Fedora names some things differently from other distributions, and this fork follows Fedora:
+
+- **D-Bus:** Qt 6's `qdbus` is `qdbus-qt6` (package `qt6-qttools`); the plain `qdbus` on
+  Fedora is Qt 5's. No `qdbus6` alias or symlink is needed.
+- **Power profiles:** Fedora uses `tuned-ppd`, which has no `powerprofilesctl`. The island and
+  the Quick Toggles widget read and switch profiles over D-Bus (`busctl`), which works with
+  `tuned-ppd` and with `power-profiles-daemon`.
+- **Qt tools:** Qt 6's live in `/usr/lib64/qt6/bin` and as `qmlformat-qt6`, `qmllint-qt6` and
+  `qmltestrunner-qt6` (package `qt6-qtdeclarative-devel`).
+
+Packages the installer needs (most come with Fedora KDE):
+
+```sh
+sudo dnf install python3 qt6-qttools kf6-kpackage tuned-ppd \
+  plasma-nm plasma-pa kf6-bluez-qt powerdevil libksysguard plasma-workspace
+sudo dnf install qt6-qtdeclarative-devel   # Qt 6 qmlformat, for the notification skin
+```
+
+`install.sh` checks for these and prints the exact `dnf install` line for anything missing.
+Glassy installs `kvantum`, `aurorae` and the build packages for Glassy Settings through `dnf`,
+asking first. KDE Connect (`kde-connect`) is optional.
 
 For media playing in a browser, install the
 [Plasma Browser Integration](https://community.kde.org/Plasma/Browser_Integration) extension
@@ -40,8 +60,8 @@ in the browser (and the `plasma-browser-integration` package): without it a brow
 reports no position, length or cover, and the player may not open the right tab.
 
 ```sh
-git clone https://github.com/Contraill/Nothing-Kde-Theme.git
-cd Nothing-Kde-Theme
+git clone <this fork>
+cd Nothing-Kde-Theme-Fedora
 ./install.sh                  # install or upgrade
 ./install.sh --apply-layout   # set up the two panels, backing up the old layout first
 ./install.sh --widgets-only   # the desktop widgets only
