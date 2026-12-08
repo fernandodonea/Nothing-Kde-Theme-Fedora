@@ -18,6 +18,14 @@ candidates are `X.Y.Z-rcN`. The format follows [Keep a Changelog](https://keepac
 - Qt 6 tools are found under Fedora's names and paths (`qmlformat-qt6`, `qmllint-qt6`,
   `qmltestrunner-qt6`, `/usr/lib64/qt6`), never Fedora's Qt 5 ones in `/usr/bin`.
 - CI runs in a Fedora 45 container.
+- Upgrades update the Nothing color schemes instead of keeping the first installed copy; a
+  scheme you edited beyond its accent is backed up before it is replaced.
+
+### Fixed
+- System Monitor shows a GPU temperature for integrated Intel graphics, which have no sensor
+  of their own: the processor's, whose die they share.
+- A power profile name the daemon does not know is reported as `unknown-profile`.
+- The font tests are skipped, not failed, without `python3-fonttools`.
 
 ## [1.0.1] - 2026-10-23
 
