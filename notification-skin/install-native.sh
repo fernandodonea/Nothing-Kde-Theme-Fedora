@@ -24,8 +24,8 @@ fi
 # diff tells a current package from one to replace; without it every run would reinstall.
 for cmd in python3 kpackagetool6 qdbus-qt6 diff qmlformat; do
   if [[ "$cmd" == qmlformat ]]; then
-    if ! command -v qmlformat6 >/dev/null 2>&1 && ! command -v qmlformat >/dev/null 2>&1 && [[ ! -x /usr/lib/qt6/bin/qmlformat ]]; then
-      printf 'Qt QML tools (qmlformat) are required to validate the adapter. No changes made.\n' >&2; exit 1
+    if ! command -v qmlformat6 >/dev/null 2>&1 && ! command -v qmlformat-qt6 >/dev/null 2>&1 && [[ ! -x /usr/lib64/qt6/bin/qmlformat ]]; then
+      printf 'Qt 6 qmlformat is required to validate the adapter: sudo dnf install qt6-qtdeclarative-devel. No changes made.\n' >&2; exit 1
     fi
   elif ! command -v "$cmd" >/dev/null 2>&1; then
     [[ "$cmd" == qdbus-qt6 ]] && cmd='qdbus-qt6 (sudo dnf install qt6-qttools)'
@@ -84,8 +84,8 @@ cleanup() {
 trap cleanup EXIT
 PACKAGE="$build_dir/$ID"
 python3 "$ROOT/prepare-native.py" --output "$PACKAGE"
-# Qt 6's qmlformat first: a Qt 5 one may come earlier on PATH and reject unversioned imports.
-LINT="$(command -v qmlformat6 || { [[ -x /usr/lib/qt6/bin/qmlformat ]] && printf /usr/lib/qt6/bin/qmlformat; } || command -v qmlformat)"
+# Only Qt 6's qmlformat: Fedora's /usr/bin/qmlformat is Qt 5's and rejects unversioned imports.
+LINT="$(command -v qmlformat6 || command -v qmlformat-qt6 || printf /usr/lib64/qt6/bin/qmlformat)"
 # Compiled applet imports exist inside plasmashell, not on qmllint's search
 # path. Parse every file here; check actual module loading in the live shell.
 for file in "$PACKAGE/contents/ui/main.qml" "$PACKAGE/contents/ui/NothingNotificationPopup.qml" "$PACKAGE/contents/ui/delegates/"*.qml; do

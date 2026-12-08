@@ -152,7 +152,7 @@ install_notification_skin() {
 check_plasma_modules() {
   local qml missing=() entry
   qml="$(qtpaths6 --query QT_INSTALL_QML 2>/dev/null || true)"
-  [[ -n "$qml" && -d "$qml" ]] || qml=/usr/lib/qt6/qml
+  [[ -n "$qml" && -d "$qml" ]] || qml=/usr/lib64/qt6/qml
   for entry in "org/kde/plasma/networkmanagement:plasma-nm" "org/kde/bluezqt:bluez-qt" \
                "org/kde/plasma/private/volume:plasma-pa" "org/kde/plasma/private/brightnesscontrolplugin:powerdevil" \
                "org/kde/ksysguard/sensors:libksysguard" "org/kde/plasma/workspace/dbus:plasma-workspace"; do

@@ -495,14 +495,13 @@ PY
 bash -n "$ROOT/notification-skin/install-native.sh" "$ROOT/notification-skin/rollback-native.sh"
 bash -n "$ROOT/install.sh" "$ROOT/uninstall.sh" "$ROOT/package.sh" "$ROOT/validate.sh" "$ROOT/runtime/nothing-control.sh"
 
-# Qt 6's tools first: a Qt 5 qmllint or qmltestrunner may come earlier on PATH.
+# Only Qt 6's tools: on Fedora the plain /usr/bin/qmllint and qmltestrunner are
+# Qt 5's (qt5-qtdeclarative-devel); Qt 6's are the -qt6 names (qt6-qtdeclarative-devel).
 QMLLINT=""
-if command -v qmllint6 >/dev/null 2>&1; then
-  QMLLINT="$(command -v qmllint6)"
-elif [[ -x /usr/lib/qt6/bin/qmllint ]]; then
-  QMLLINT="/usr/lib/qt6/bin/qmllint"
-elif command -v qmllint >/dev/null 2>&1; then
-  QMLLINT="$(command -v qmllint)"
+if command -v qmllint-qt6 >/dev/null 2>&1; then
+  QMLLINT="$(command -v qmllint-qt6)"
+elif [[ -x /usr/lib64/qt6/bin/qmllint ]]; then
+  QMLLINT="/usr/lib64/qt6/bin/qmllint"
 fi
 
 if [[ -n "$QMLLINT" ]]; then
@@ -564,15 +563,14 @@ PYLINT
     printf 'Set NOTHING_QMLLINT_VERBOSE=1 to print non-blocking qmllint diagnostics.\n'
   fi
 else
-  printf 'qmllint not installed; skipped QML import/type validation.\n'
+  printf 'qmllint-qt6 not installed (sudo dnf install qt6-qtdeclarative-devel); skipped QML import/type validation.\n'
 fi
 
 python3 -m unittest discover -s "$ROOT/tests" -p 'test_*.py'
-qml_test_runner="$(command -v qmltestrunner6 || true)"
-if [[ -z "$qml_test_runner" && -x /usr/lib/qt6/bin/qmltestrunner ]]; then
-  qml_test_runner=/usr/lib/qt6/bin/qmltestrunner
+qml_test_runner="$(command -v qmltestrunner-qt6 || true)"
+if [[ -z "$qml_test_runner" && -x /usr/lib64/qt6/bin/qmltestrunner ]]; then
+  qml_test_runner=/usr/lib64/qt6/bin/qmltestrunner
 fi
-[[ -n "$qml_test_runner" ]] || qml_test_runner="$(command -v qmltestrunner || true)"
 if [[ -n "$qml_test_runner" ]]; then
   QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software "$qml_test_runner" -input "$ROOT/tests/qml" -o -,txt
 else
