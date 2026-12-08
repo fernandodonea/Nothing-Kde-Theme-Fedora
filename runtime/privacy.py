@@ -93,7 +93,7 @@ def power_profiles():
 
 def set_power_profile(profile):
     if profile not in PROFILE_NAMES:
-        raise ValueError('unknown-profile')
+        raise RuntimeError('unknown-profile')
     for name, path in PROFILE_SERVICES:
         # Switching is allowed for the active local user by the daemon's polkit policy.
         if run(['busctl', '--system', 'set-property', name, path, name, 'ActiveProfile', 's', profile],

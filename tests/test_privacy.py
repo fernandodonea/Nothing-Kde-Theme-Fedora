@@ -176,7 +176,7 @@ class PowerProfileTests(unittest.TestCase):
         calls = []
         with patch.object(privacy, 'run', side_effect=self.fake(calls)):
             privacy.set_power_profile('performance')
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(RuntimeError, 'unknown-profile'):
                 privacy.set_power_profile("performance'; rm -rf ~")
         self.assertEqual(calls, [['busctl', '--system', 'set-property', 'org.freedesktop.UPower.PowerProfiles',
                                   '/org/freedesktop/UPower/PowerProfiles', 'org.freedesktop.UPower.PowerProfiles',
