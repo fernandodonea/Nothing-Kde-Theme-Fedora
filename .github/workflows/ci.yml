@@ -15,19 +15,20 @@ permissions:
 env:
   # The QML modules the island and the widgets import, and the tools the tests call.
   PLASMA: >-
-    git diffutils python python-fonttools python-pillow gettext zip unzip nodejs noto-fonts
-    qt6-declarative kpackage kconfig ki18n kirigami kcmutils kdeclarative kitemmodels
-    kwindowsystem knotifications libplasma plasma-workspace plasma5support plasma-nm
-    plasma-pa plasma-integration powerdevil bluez-qt libksysguard kpipewire prison kdeconnect
+    git diffutils util-linux python3 python3-fonttools python3-pillow gettext zip unzip nodejs
+    google-noto-sans-fonts qt6-qtdeclarative-devel qt6-qttools kf6-kpackage kf6-kconfig kf6-ki18n
+    kf6-kirigami kf6-kcmutils kf6-kdeclarative kf6-kitemmodels kf6-kwindowsystem kf6-knotifications
+    libplasma plasma-workspace plasma5support plasma-nm plasma-pa plasma-integration powerdevil
+    kf6-bluez-qt libksysguard kpipewire kf6-prison kde-connect
 
 jobs:
   validate:
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    container: fedora:45
     steps:
       # Git before checkout, so the checkout is a repository the tests can list.
       - name: Install Plasma, Qt and the test tools
-        run: pacman -Syu --noconfirm --needed $PLASMA
+        run: dnf -y install $PLASMA
       - uses: actions/checkout@v4
       # The tests are written for a desktop user, not root: a login shell gives it its own HOME.
       - name: Hand the checkout to a user
@@ -53,10 +54,10 @@ jobs:
 
   widgets:
     runs-on: ubuntu-latest
-    container: archlinux:latest
+    container: fedora:45
     steps:
       - name: Install Plasma, Qt and the build tools
-        run: pacman -Syu --noconfirm --needed $PLASMA cmake gcc make extra-cmake-modules
+        run: dnf -y install $PLASMA cmake gcc-c++ make extra-cmake-modules qt6-qtbase-devel kf6-kconfig-devel kf6-ki18n-devel libplasma-devel
       - uses: actions/checkout@v4
       - name: Hand the checkout to a user
         run: |
