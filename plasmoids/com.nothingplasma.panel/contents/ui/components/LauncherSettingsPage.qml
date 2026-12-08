@@ -27,6 +27,7 @@ Item {
     property bool metaBusy: false
     property string metaStatus: Island.Cfg.t("CHECKING…")
     signal backRequested()
+    signal editFoldersRequested()
 
     NothingPalette { id: nothingPalette; accent: root.accentColor }
     Exec { id: exec }
@@ -219,6 +220,56 @@ Item {
                     font.pointSize: Math.max(6, 6.5 * root.uiScale)
                     color: Island.Theme.fgFaint
                     elide: Text.ElideRight
+                }
+            }
+        }
+        Text {
+            text: Island.Cfg.t("LAUNCHER FOLDERS")
+            font.family: Island.Theme.font; font.pixelSize: 12 * root.uiScale
+            color: Island.Theme.fgDim
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 6
+            QQC2.AbstractButton {
+                id: foldersOption
+                readonly property bool on: root.panelConfig?.launcherFolders ?? true
+                objectName: "launcherFoldersOption"
+                width: foldersText.implicitWidth + 24
+                height: 30 * root.uiScale
+                checkable: true
+                checked: on
+                Accessible.name: Island.Cfg.t("SHOW FOLDERS")
+                onClicked: if (root.panelConfig) root.panelConfig.launcherFolders = !on
+                background: Rectangle {
+                    radius: height / 2
+                    color: foldersOption.on ? Island.Theme.inverted : foldersOption.hovered ? Island.Theme.surfaceHigh : Island.Theme.surfaceAlt
+                }
+                contentItem: Text {
+                    id: foldersText
+                    text: Island.Cfg.t("SHOW FOLDERS")
+                    color: foldersOption.on ? Island.Theme.invertedFg : Island.Theme.fgDim
+                    font.family: Island.Theme.font; font.pixelSize: 11 * root.uiScale
+                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                }
+            }
+            QQC2.AbstractButton {
+                id: editFolders
+                objectName: "launcherEditFolders"
+                width: editFoldersText.implicitWidth + 24
+                height: 30 * root.uiScale
+                Accessible.name: Island.Cfg.t("EDIT FOLDERS")
+                onClicked: root.editFoldersRequested()
+                background: Rectangle {
+                    radius: height / 2
+                    color: editFolders.hovered ? Island.Theme.surfaceHigh : Island.Theme.surfaceAlt
+                }
+                contentItem: Text {
+                    id: editFoldersText
+                    text: Island.Cfg.t("EDIT FOLDERS")
+                    color: Island.Theme.fgDim
+                    font.family: Island.Theme.font; font.pixelSize: 11 * root.uiScale
+                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                 }
             }
         }

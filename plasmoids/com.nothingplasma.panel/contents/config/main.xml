@@ -36,6 +36,8 @@
     <entry name="pinnedLaunchers" type="StringList" />
     <!-- JSON {storageId: [launches, lastLaunchMs]} for the launcher's "most used" row. -->
     <entry name="launcherUsage" type="String"><default>{}</default></entry>
+    <!-- Group the launcher's apps into KMenu's folders. -->
+    <entry name="launcherFolders" type="Bool"><default>true</default></entry>
     <entry name="appearanceMode" type="String"><default>dark</default></entry>
     <entry name="accentColor" type="Color"><default>#d71920</default></entry>
 

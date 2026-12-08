@@ -38,6 +38,8 @@ Item {
     }
 
     property var allAppsModel: null
+    // KMenu's top-level folders for the launcher: [{name, icon, model}].
+    property var appCategories: []
     property bool launcherPersistenceReady: false
 
     // KDE's accent (DecorationFocus), not the blended selection tone.
@@ -123,14 +125,39 @@ Item {
     Kicker.RootModel {
         id: appsRoot
         appletInterface: root.appletItem
+        // flat: each KMenu folder lists its subfolders' apps itself, so the
+        // launcher's folders are one level deep.
         flat: true
+        sorted: true
+        showSeparators: false
         showAllApps: true
         showRecentApps: false
         showRecentDocs: false
+        showPowerSession: false
         autoPopulate: false
 
-        onRefreshed: root.allAppsModel = appsRoot.modelForRow(0)
+        // Row 0 is "All Applications"; the rest are KMenu's folders, edited in
+        // KDE Menu Editor. A separator row has no model and is skipped.
+        onRefreshed: {
+            const categories = []
+            for (let row = 1; row < appsRoot.count; ++row) {
+                const model = appsRoot.modelForRow(row)
+                if (!model || model.count === 0) continue
+                const index = appsRoot.index(row, 0)
+                categories.push({name: String(appsRoot.data(index, Qt.DisplayRole) ?? ""),
+                                 icon: appsRoot.data(index, Qt.DecorationRole), model: model})
+            }
+            root.allAppsModel = appsRoot.modelForRow(0)
+            root.appCategories = categories
+        }
         Component.onCompleted: appsRoot.refresh()
+    }
+
+    Kicker.ProcessRunner { id: menuEditor }
+    function editLauncherFolders(): void {
+        launcherPopup.closePopup()
+        launcherSettingsPopup.closePopup()
+        menuEditor.runMenuEditor()
     }
 
     Kicker.RunnerModel {
@@ -325,6 +352,7 @@ Item {
                 uiScale: root.popupUiScale
                 active: launcherPopup.visible
                 appsModel: root.allAppsModel
+                categories: root.appCategories
                 runnerModel: searchRunner
                 hiddenApps: Plasmoid.configuration.hiddenApplications
                 panelConfig: Plasmoid.configuration
@@ -333,6 +361,7 @@ Item {
                 onLaunched: launcherPopup.closePopup()
                 onPinRequested: launcherUrl => root.togglePinnedLauncher(launcherUrl)
                 onSettingsRequested: root.openLauncherSettings()
+                onEditFoldersRequested: root.editLauncherFolders()
                 onSystemSettingsRequested: {
                     launcherPopup.closePopup()
                     KCMUtils.KCMLauncher.openSystemSettings("")
@@ -361,6 +390,7 @@ Item {
                 panelConfig: Plasmoid.configuration
                 shortcutController: root.appletItem
                 onBackRequested: root.returnToLauncher()
+                onEditFoldersRequested: root.editLauncherFolders()
             }
         }
     }

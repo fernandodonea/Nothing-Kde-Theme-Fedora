@@ -11,6 +11,17 @@ Item {
         property int activatedRow: -1
         function trigger(row, action, arg) { activatedRow = row; }
     }
+    ListModel {
+        id: devApps
+        property int activatedRow: -1
+        function trigger(row, action, arg) { activatedRow = row; }
+    }
+    ListModel {
+        id: systemApps
+        property int activatedRow: -1
+        function trigger(row, action, arg) { activatedRow = row; }
+    }
+    QtObject { id: config; property bool launcherFolders: true; property string launcherUsage: "{}" }
     QtObject {
         id: runner
         property string query: ""
@@ -32,6 +43,9 @@ Item {
         function init() {
             Island.Backend.preview = true;
             page.hiddenApps = [];
+            page.categories = [];
+            page.panelConfig = null;
+            config.launcherFolders = true;
             page.active = false;
             page.resetSearch();
             apps.clear();
@@ -88,6 +102,89 @@ Item {
             compare(apps.activatedRow, 2);
             page.hiddenApps = [];
             tryCompare(grid, "count", 3);
+        }
+        function useFolders() {
+            devApps.clear();
+            devApps.append({display:"Terminal", decoration:"utilities-terminal", favoriteId:"terminal.desktop"});
+            devApps.append({display:"Editor", decoration:"accessories-text-editor", favoriteId:"editor.desktop"});
+            devApps.activatedRow = -1;
+            systemApps.clear();
+            systemApps.append({display:"Settings", decoration:"preferences-system", favoriteId:"settings.desktop"});
+            systemApps.activatedRow = -1;
+            page.panelConfig = config;
+            page.categories = [{name:"Development", icon:"applications-development", model: devApps},
+                               {name:"System", icon:"applications-system", model: systemApps}];
+            const folders = findChild(page, "launcherFolderGrid");
+            tryCompare(folders, "count", 3); // All apps + two folders
+            tryCompare(folders, "visible", true);
+            compare(findChild(page, "dockAppGrid").visible, false);
+            return folders;
+        }
+        function test_without_categories_the_flat_grid_stays() {
+            compare(findChild(page, "launcherFolderGrid").visible, false);
+            compare(findChild(page, "dockAppGrid").visible, true);
+        }
+        function test_folder_counts_and_previews_skip_hidden_apps() {
+            useFolders();
+            compare(page.folders[0].all, true);
+            compare(page.folders[0].count, 3);
+            compare(page.folders[1].name, "Development");
+            compare(page.folders[1].count, 2);
+            compare(page.folders[1].icons.length, 2);
+            page.hiddenApps = ["editor.desktop", "settings.desktop"];
+            compare(page.folders[1].count, 1);
+            compare(page.folders.length, 2); // System is empty now and drops out
+        }
+        function test_keyboard_opens_folder_launches_and_returns() {
+            const folders = useFolders();
+            keyClick(Qt.Key_Down);
+            tryCompare(folders, "activeFocus", true);
+            keyClick(Qt.Key_Right);
+            compare(folders.currentIndex, 1);
+            keyClick(Qt.Key_Return);
+            const grid = findChild(page, "dockAppGrid");
+            tryCompare(grid, "visible", true);
+            tryCompare(grid, "count", 2);
+            compare(findChild(page, "launcherSectionTitle").text, "DEVELOPMENT");
+            keyClick(Qt.Key_Right);
+            keyClick(Qt.Key_Return);
+            compare(devApps.activatedRow, 1);
+            compare(apps.activatedRow, -1);
+            compare(launched.count, 1);
+            keyClick(Qt.Key_Escape);
+            tryCompare(folders, "visible", true);
+            compare(folders.currentIndex, 1);
+            compare(folders.activeFocus, true);
+        }
+        function test_backspace_and_back_button_leave_folder() {
+            const folders = useFolders();
+            page.openFolder(2);
+            tryCompare(findChild(page, "dockAppGrid"), "count", 1);
+            keyClick(Qt.Key_Backspace);
+            tryCompare(folders, "visible", true);
+            page.openFolder(1);
+            const back = findChild(page, "launcherFolderBack");
+            tryCompare(back, "visible", true);
+            mouseClick(back);
+            tryCompare(folders, "visible", true);
+        }
+        function test_search_inside_folder_searches_everything_and_close_resets() {
+            useFolders();
+            page.openFolder(1);
+            findChild(page, "dockSearch").text = "Files";
+            compare(runner.query, "Files");
+            compare(findChild(page, "launcherSectionTitle").text, "SEARCH RESULTS");
+            page.active = false;
+            compare(page.openFolderData, null);
+            page.active = true;
+            tryCompare(findChild(page, "launcherFolderGrid"), "visible", true);
+        }
+        function test_folders_can_be_turned_off() {
+            useFolders();
+            config.launcherFolders = false;
+            tryCompare(findChild(page, "dockAppGrid"), "visible", true);
+            compare(findChild(page, "launcherFolderGrid").visible, false);
+            tryCompare(findChild(page, "dockAppGrid"), "count", 3);
         }
         function test_pin_identity_normalization() {
             compare(page.launcherUrlFor({favoriteId:"test.desktop"}), "applications:test.desktop");

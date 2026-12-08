@@ -950,3 +950,31 @@ msgstr ""
 msgctxt "‹ BACK"
 msgid "‹ BACK"
 msgstr ""
+
+msgctxt "BACK TO FOLDERS"
+msgid "Back to folders"
+msgstr ""
+
+msgctxt "EDIT FOLDERS"
+msgid "Edit folders…"
+msgstr ""
+
+msgctxt "FOLDERS"
+msgid "FOLDERS"
+msgstr ""
+
+msgctxt "LAUNCHER FOLDERS"
+msgid "Folders (from KDE Menu Editor)"
+msgstr ""
+
+msgctxt "OPEN FOLDER"
+msgid "Open folder"
+msgstr ""
+
+msgctxt "SHOW FOLDERS"
+msgid "Group apps into folders"
+msgstr ""
+
+msgctxt "ALL FOLDER"
+msgid "ALL"
+msgstr ""

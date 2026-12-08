@@ -951,3 +951,31 @@ msgstr "EVET"
 msgctxt "‹ BACK"
 msgid "‹ BACK"
 msgstr "‹ Geri"
+
+msgctxt "BACK TO FOLDERS"
+msgid "Back to folders"
+msgstr "Klasörlere dön"
+
+msgctxt "EDIT FOLDERS"
+msgid "Edit folders…"
+msgstr "Klasörleri düzenle…"
+
+msgctxt "FOLDERS"
+msgid "FOLDERS"
+msgstr "KLASÖRLER"
+
+msgctxt "LAUNCHER FOLDERS"
+msgid "Folders (from KDE Menu Editor)"
+msgstr "Klasörler (KDE Menü Düzenleyici'den)"
+
+msgctxt "OPEN FOLDER"
+msgid "Open folder"
+msgstr "Klasörü aç"
+
+msgctxt "SHOW FOLDERS"
+msgid "Group apps into folders"
+msgstr "Uygulamaları klasörlere ayır"
+
+msgctxt "ALL FOLDER"
+msgid "ALL"
+msgstr "TÜMÜ"
