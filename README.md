@@ -1,7 +1,7 @@
 # Nothing KDE
 
-[![CI](https://github.com/Contraill/Nothing-Kde-Theme/actions/workflows/ci.yml/badge.svg)](https://github.com/Contraill/Nothing-Kde-Theme/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/github/v/tag/Contraill/Nothing-Kde-Theme?sort=semver&label=version)](https://github.com/Contraill/Nothing-Kde-Theme/tags)
+[![CI](https://github.com/fernandodonea/Nothing-Kde-Theme-Fedora/actions/workflows/ci.yml/badge.svg)](https://github.com/fernandodonea/Nothing-Kde-Theme-Fedora/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/v/tag/fernandodonea/Nothing-Kde-Theme-Fedora?sort=semver&label=version)](https://github.com/fernandodonea/Nothing-Kde-Theme-Fedora/tags)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
 A Nothing-inspired theme suite for Plasma 6: a top island, a bottom dock, nineteen desktop
@@ -21,7 +21,8 @@ Turkish, with no daemon of its own.
 
 ## Install
 
-This fork is for **Fedora 45 KDE Plasma** only.
+This fork is for **Fedora 45 KDE Plasma** only. It is based on
+[Nothing KDE](https://github.com/Contraill/Nothing-Kde-Theme) by Contraill.
 
 | | Supported | Tested with |
 | --- | --- | --- |
@@ -60,7 +61,7 @@ in the browser (and the `plasma-browser-integration` package): without it a brow
 reports no position, length or cover, and the player may not open the right tab.
 
 ```sh
-git clone <this fork>
+git clone https://github.com/fernandodonea/Nothing-Kde-Theme-Fedora.git
 cd Nothing-Kde-Theme-Fedora
 ./install.sh                  # install or upgrade
 ./install.sh --apply-layout   # set up the two panels, backing up the old layout first
@@ -71,7 +72,7 @@ cd Nothing-Kde-Theme-Fedora
 Then choose **Nothing KDE** or **Nothing KDE Light** in System Settings. What the installer
 changes, where it keeps the earlier state and how each part is undone:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Releases, with every package and its checksum,
-are on the [releases page](https://github.com/Contraill/Nothing-Kde-Theme/releases).
+are on the [releases page](https://github.com/fernandodonea/Nothing-Kde-Theme-Fedora/releases).
 
 ## Island and dock
 
