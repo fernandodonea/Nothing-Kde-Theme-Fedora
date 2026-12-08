@@ -4,12 +4,16 @@ import sys
 import tempfile
 import unittest
 
-from fontTools.ttLib import TTFont
+try:
+    from fontTools.ttLib import TTFont
+except ImportError:  # Developer dependency: sudo dnf install python3-fonttools
+    TTFont = None
 
 ROOT = Path(__file__).resolve().parents[1]
 FACES = ROOT / 'widgets/packages/clock-digital-large/contents/fonts'
 
 
+@unittest.skipIf(TTFont is None, 'needs python3-fonttools (sudo dnf install python3-fonttools)')
 class FontTests(unittest.TestCase):
     def test_bundled_fonts_are_free_to_share(self):
         # Every font ships under the SIL OFL or Apache 2.0 (NType 82's own terms did not).
