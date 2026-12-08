@@ -57,7 +57,8 @@ jobs:
     container: fedora:45
     steps:
       - name: Install Plasma, Qt and the build tools
-        run: dnf -y install $PLASMA cmake gcc-c++ make extra-cmake-modules qt6-qtbase-devel kf6-kconfig-devel kf6-ki18n-devel libplasma-devel
+        # Fedora's libplasma-devel does not pull in the KF6CoreAddons CMake files it needs.
+        run: dnf -y install $PLASMA cmake gcc-c++ make extra-cmake-modules qt6-qtbase-devel kf6-kconfig-devel kf6-ki18n-devel kf6-kcoreaddons-devel libplasma-devel
       - uses: actions/checkout@v4
       - name: Hand the checkout to a user
         run: |
