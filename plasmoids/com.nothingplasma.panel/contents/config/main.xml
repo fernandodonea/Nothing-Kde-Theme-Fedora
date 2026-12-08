@@ -29,7 +29,6 @@
     <entry name="calendarEvents" type="StringList"><default>holidaysevents</default></entry>
     <entry name="dockCurrentDesktopOnly" type="Bool"><default>false</default></entry>
     <entry name="dockCurrentScreenOnly" type="Bool"><default>false</default></entry>
-    <entry name="hiddenApplications" type="StringList" />
     <entry name="islandWeatherLatitude" type="String"><default></default></entry>
     <entry name="islandWeatherLongitude" type="String"><default></default></entry>
     <entry name="islandWeatherLocationQuery" type="String"><default></default></entry>

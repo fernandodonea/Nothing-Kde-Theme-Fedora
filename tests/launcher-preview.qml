@@ -18,7 +18,7 @@ Window {
     readonly property bool light: Qt.application.arguments.indexOf("--light") >= 0
     readonly property bool flat: Qt.application.arguments.indexOf("--flat") >= 0
     property bool showSettings: false
-    width: 600; height: showSettings ? 560 : 470
+    width: 600; height: showSettings ? 450 : 470
     visible: true
     color: "transparent"
     title: "Nothing launcher preview"
@@ -74,7 +74,6 @@ Window {
         id: config
         property bool launcherFolders: !window.flat
         property string launcherUsage: "{}"
-        property var hiddenApplications: []
         property bool dockCurrentDesktopOnly: false
         property bool dockCurrentScreenOnly: false
     }
@@ -99,7 +98,6 @@ Window {
             id: settingsPage
             anchors.fill: parent
             visible: window.showSettings
-            appsModel: window.allAppsModel
             panelConfig: config
             shortcutController: shortcuts
             onBackRequested: window.showSettings = false
@@ -110,7 +108,6 @@ Window {
             anchors.fill: parent
             visible: !window.showSettings
             active: !window.showSettings
-            hiddenApps: config.hiddenApplications
             appsModel: window.allAppsModel
             categories: window.appCategories
             runnerModel: searchRunner

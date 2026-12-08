@@ -44,17 +44,8 @@ msgctxt "ALL APPS"
 msgid "ALL APPLICATIONS"
 msgstr "TÜM UYGULAMALAR"
 
-msgctxt "APP HIDDEN"
-msgid "Hidden"
-msgstr "Gizli"
 
-msgctxt "APP SHOWN"
-msgid "Visible"
-msgstr "Görünür"
 
-msgctxt "APP VISIBILITY"
-msgid "Apps shown in the launcher"
-msgstr "Başlatıcıda gösterilen uygulamalar"
 
 msgctxt "APPLICATIONS"
 msgid "Applications"
@@ -716,9 +707,6 @@ msgctxt "SCAN TO JOIN"
 msgid "Scan to join"
 msgstr "Bağlanmak için okutun"
 
-msgctxt "SEARCH APPS"
-msgid "Search applications…"
-msgstr "Uygulama ara…"
 
 msgctxt "SEARCH CITY"
 msgid "Search city"
@@ -965,8 +953,8 @@ msgid "FOLDERS"
 msgstr "KLASÖRLER"
 
 msgctxt "LAUNCHER FOLDERS"
-msgid "Folders (from KDE Menu Editor)"
-msgstr "Klasörler (KDE Menü Düzenleyici'den)"
+msgid "Folders and hidden apps (KDE Menu Editor)"
+msgstr "Klasörler ve gizli uygulamalar (KDE Menü Düzenleyici)"
 
 msgctxt "OPEN FOLDER"
 msgid "Open folder"

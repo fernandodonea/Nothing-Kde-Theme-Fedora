@@ -42,7 +42,6 @@ Item {
         when: windowShown
         function init() {
             Island.Backend.preview = true;
-            page.hiddenApps = [];
             page.categories = [];
             page.panelConfig = null;
             config.launcherFolders = true;
@@ -93,15 +92,11 @@ Item {
             compare(runner.query, "");
             compare(findChild(page, "dockSearch").text, "");
         }
-        function test_hidden_apps_are_removed_and_keyboard_maps_source_row() {
-            page.hiddenApps = ["utilities-terminal.desktop", "test.desktop"];
+        function test_selected_row_launches_its_source_row() {
             const grid = findChild(page, "dockAppGrid");
-            tryCompare(grid, "count", 2);
-            grid.currentIndex = 1;
+            grid.currentIndex = 2;
             page.activateFirst();
             compare(apps.activatedRow, 2);
-            page.hiddenApps = [];
-            tryCompare(grid, "count", 3);
         }
         function useFolders() {
             devApps.clear();
@@ -124,16 +119,15 @@ Item {
             compare(findChild(page, "launcherFolderGrid").visible, false);
             compare(findChild(page, "dockAppGrid").visible, true);
         }
-        function test_folder_counts_and_previews_skip_hidden_apps() {
+        function test_folder_counts_and_previews() {
             useFolders();
             compare(page.folders[0].all, true);
             compare(page.folders[0].count, 3);
             compare(page.folders[1].name, "Development");
             compare(page.folders[1].count, 2);
             compare(page.folders[1].icons.length, 2);
-            page.hiddenApps = ["editor.desktop", "settings.desktop"];
-            compare(page.folders[1].count, 1);
-            compare(page.folders.length, 2); // System is empty now and drops out
+            compare(page.folders[1].icons[0], "utilities-terminal");
+            compare(page.folders[2].count, 1);
         }
         function test_keyboard_opens_folder_launches_and_returns() {
             const folders = useFolders();

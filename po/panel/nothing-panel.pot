@@ -43,17 +43,8 @@ msgctxt "ALL APPS"
 msgid "ALL APPLICATIONS"
 msgstr ""
 
-msgctxt "APP HIDDEN"
-msgid "Hidden"
-msgstr ""
 
-msgctxt "APP SHOWN"
-msgid "Visible"
-msgstr ""
 
-msgctxt "APP VISIBILITY"
-msgid "Apps shown in the launcher"
-msgstr ""
 
 msgctxt "APPLICATIONS"
 msgid "Applications"
@@ -715,9 +706,6 @@ msgctxt "SCAN TO JOIN"
 msgid "Scan to join"
 msgstr ""
 
-msgctxt "SEARCH APPS"
-msgid "Search applications…"
-msgstr ""
 
 msgctxt "SEARCH CITY"
 msgid "Search city"
@@ -964,7 +952,7 @@ msgid "FOLDERS"
 msgstr ""
 
 msgctxt "LAUNCHER FOLDERS"
-msgid "Folders (from KDE Menu Editor)"
+msgid "Folders and hidden apps (KDE Menu Editor)"
 msgstr ""
 
 msgctxt "OPEN FOLDER"

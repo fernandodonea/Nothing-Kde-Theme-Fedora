@@ -12,15 +12,7 @@ Item {
     id: root
 
     required property var shortcutController
-    property var appsModel: null
     property var panelConfig: null
-    readonly property var hiddenApps: panelConfig?.hiddenApplications ?? []
-    function setAppVisible(identity, visible) {
-        if (!panelConfig || !identity) return;
-        const next = hiddenApps.filter(id => id !== identity);
-        if (!visible) next.push(identity);
-        panelConfig.hiddenApplications = next;
-    }
     property real uiScale: 1.0
     property color accentColor: Kirigami.Theme.focusColor
     property bool metaEnabled: false
@@ -319,62 +311,6 @@ Item {
                 }
             }
         }
-        Text {
-            text: Island.Cfg.t("APP VISIBILITY")
-            font.family: Island.Theme.font; font.pixelSize: 12 * root.uiScale
-            color: Island.Theme.fgDim
-        }
-        QQC2.TextField {
-            id: appSearch
-            objectName: "visibilitySearch"
-            Layout.fillWidth: true
-            Layout.preferredHeight: 34 * root.uiScale
-            placeholderText: Island.Cfg.t("SEARCH APPS")
-            color: Island.Theme.fg; placeholderTextColor: Island.Theme.fgDim
-            font.family: Island.Theme.font; selectByMouse: true
-            background: Rectangle { radius: Island.Theme.shapeMd; color: Island.Theme.surfaceAlt }
-        }
-        AppFilter { id: appList; inputModel: root.appsModel; query: appSearch.text }
-        ListView {
-            id: visibilityList
-            objectName: "applicationVisibilityList"
-            Layout.fillWidth: true; Layout.fillHeight: true
-            Layout.minimumHeight: 80
-            clip: true; spacing: 2
-            model: appList
-            QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
-            delegate: QQC2.AbstractButton {
-                id: entry
-                required property var model
-                readonly property string appId: appList.identity(model.favoriteId)
-                readonly property bool shown: !root.hiddenApps.includes(appId)
-                width: visibilityList.width; height: 38 * root.uiScale
-                enabled: appId.length > 0
-                Accessible.name: String(model.display) + " · " + Island.Cfg.t(shown ? "APP SHOWN" : "APP HIDDEN")
-                Accessible.role: Accessible.CheckBox; Accessible.checked: shown
-                onClicked: root.setAppVisible(appId, !shown)
-                background: Rectangle { radius: Island.Theme.shapeMd; color: entry.hovered ? Island.Theme.surfaceHigh : "transparent" }
-                contentItem: RowLayout {
-                    spacing: 10
-                    Kirigami.Icon { Layout.preferredWidth: 22; Layout.preferredHeight: 22; source: entry.model.decoration }
-                    Text {
-                        Layout.fillWidth: true
-                        text: String(entry.model.display); textFormat: Text.PlainText
-                        elide: Text.ElideRight; font.family: Island.Theme.font; font.pixelSize: 12 * root.uiScale
-                        color: entry.shown ? Island.Theme.fg : Island.Theme.fgDim
-                    }
-                    Text {
-                        text: entry.shown ? "visibility" : "visibility_off"
-                        font.family: Island.Theme.fontIcons; font.pixelSize: 20
-                        color: entry.shown ? Island.Theme.fg : Island.Theme.fgFaint
-                    }
-                }
-            }
-            Text {
-                anchors.centerIn: parent; visible: visibilityList.count === 0
-                text: Island.Cfg.t("NO APPS FOUND"); color: Island.Theme.fgDim
-                font.family: Island.Theme.font; font.pixelSize: 12
-            }
-        }
+        Item { Layout.fillHeight: true }
     }
 }

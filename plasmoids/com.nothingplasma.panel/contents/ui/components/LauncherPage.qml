@@ -13,7 +13,6 @@ Item {
     // KMenu's top-level folders: [{name, icon, model}], read from Kicker.RootModel.
     property var categories: []
     property var runnerModel
-    property var hiddenApps: []
     property var tasksModel
     property var panelConfig: null
     property bool active: false
@@ -34,22 +33,16 @@ Item {
     readonly property bool searching: search.text.length > 0
     readonly property bool showingFolders: foldersEnabled && !searching && !openFolderData
     readonly property var appGridView: showingFolders ? folderGrid : grid
-    // roleNames() is not callable from QML; KDE's proxy resolves role names for us.
-    KItemModels.KSortFilterProxyModel { id: roleProbe; filterRoleName: "favoriteId"; sortRoleName: "decoration" }
+    // roleNames() is not callable from QML; KDE's proxy resolves the role name.
+    KItemModels.KSortFilterProxyModel { id: roleProbe; sortRoleName: "decoration" }
     function summarize(model) {
-        const result = {count: 0, icons: []};
+        const result = {count: model?.count ?? 0, icons: []};
         if (!model) return result;
         roleProbe.sourceModel = model;
-        const idRole = roleProbe.filterRole;
-        const iconRole = roleProbe.sortRole;
+        const iconRole = roleProbe.sortRole >= 0 ? roleProbe.sortRole : Qt.DecorationRole;
         roleProbe.sourceModel = null;
-        for (let row = 0; row < model.count; ++row) {
-            const index = model.index(row, 0);
-            const id = visibleApps.identity(idRole >= 0 ? model.data(index, idRole) : "");
-            if (root.hiddenApps.includes(id)) continue;
-            result.count += 1;
-            if (result.icons.length < 4) result.icons.push(model.data(index, iconRole >= 0 ? iconRole : Qt.DecorationRole));
-        }
+        for (let row = 0; row < Math.min(4, result.count); ++row)
+            result.icons.push(model.data(model.index(row, 0), iconRole));
         return result;
     }
     function refreshFolders() {
@@ -142,7 +135,7 @@ Item {
             const index = model.index(row, 0);
             const id = visibleApps.identity(model.data(index, visibleApps.favoriteIdRole));
             const entry = map[id];
-            if (!entry || root.hiddenApps.includes(id)) continue;
+            if (!entry) continue;
             // Launches fade with a 30-day half-life, so habits can change.
             const score = entry[0] * Math.pow(0.5, (now - entry[1]) / (30 * 86400000));
             rows.push({row: row, score: score, name: String(model.data(index, Qt.DisplayRole) ?? ""),
@@ -167,7 +160,6 @@ Item {
     }
     onCategoriesChanged: refreshFolders()
     onAppsModelChanged: refreshFolders()
-    onHiddenAppsChanged: refreshFolders()
     Component.onCompleted: if (active) Qt.callLater(() => search.forceActiveFocus());
 
     AppFilter {
@@ -175,7 +167,6 @@ Item {
         inputModel: search.text.length > 0
             ? ((root.runnerModel && root.runnerModel.count > 0) ? root.runnerModel.modelForRow(0) : null)
             : (root.openFolderData?.model ?? root.appsModel)
-        hiddenApps: root.hiddenApps
     }
 
     ColumnLayout {

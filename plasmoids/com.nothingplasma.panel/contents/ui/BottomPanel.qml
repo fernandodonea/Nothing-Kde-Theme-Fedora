@@ -354,7 +354,6 @@ Item {
                 appsModel: root.allAppsModel
                 categories: root.appCategories
                 runnerModel: searchRunner
-                hiddenApps: Plasmoid.configuration.hiddenApplications
                 panelConfig: Plasmoid.configuration
                 tasksModel: taskSourceModel
                 accentColor: root.accentColor
@@ -376,7 +375,7 @@ Item {
         anchorItem: panelSurface
         panelLocation: PlasmaCore.Types.BottomEdge
         popupWidth: Math.max(Math.round(root.width), root.launcherMinimumWidth)
-        popupHeight: Math.min(root.popupHeightLimit, Math.round(560 * root.popupUiScale))
+        popupHeight: Math.min(root.popupHeightLimit, Math.round(450 * root.popupUiScale))
         accentColor: root.accentColor
         surfaceOpacity: root.popupSurfaceOpacity
         blurEnabled: Plasmoid.configuration.glassBlur
@@ -386,7 +385,6 @@ Item {
                 anchors.fill: parent
                 uiScale: root.popupUiScale
                 accentColor: root.accentColor
-                appsModel: root.allAppsModel
                 panelConfig: Plasmoid.configuration
                 shortcutController: root.appletItem
                 onBackRequested: root.returnToLauncher()
