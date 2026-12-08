@@ -64,6 +64,37 @@ if command -v plasmashell >/dev/null 2>&1; then
   fi
 fi
 
+# This fork is for Fedora 45 KDE Plasma. Required tools come with the dnf
+# package that provides them, so a missing one names its exact install command.
+check_fedora() {
+  local id="" version="" missing=() entry
+  if [[ -r /etc/os-release ]]; then
+    id="$(. /etc/os-release && printf '%s' "${ID:-}")"
+    version="$(. /etc/os-release && printf '%s' "${VERSION_ID:-}")"
+  fi
+  if [[ "$id" != fedora ]]; then
+    printf 'Warning: this fork is written for Fedora 45 KDE Plasma (detected: %s %s).\n' "${id:-unknown}" "$version" >&2
+  elif [[ "$version" != 45 ]]; then
+    printf 'Note: tested on Fedora 45; this is Fedora %s.\n' "$version" >&2
+  fi
+  for entry in python3:python3 kpackagetool6:kf6-kpackage qdbus-qt6:qt6-qttools busctl:systemd \
+               kwriteconfig6:kf6-kconfig kreadconfig6:kf6-kconfig flock:util-linux-core; do
+    command -v "${entry%%:*}" >/dev/null 2>&1 || missing+=("${entry##*:}")
+  done
+  if (( ${#missing[@]} )); then
+    printf 'Missing required packages. Install them first:\n  sudo dnf install %s\n' "$(printf '%s\n' "${missing[@]}" | sort -u | tr '\n' ' ')" >&2
+    exit 1
+  fi
+  # Fedora ships tuned-ppd: the power-profiles D-Bus API without powerprofilesctl.
+  if ! busctl --system get-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles \
+       org.freedesktop.UPower.PowerProfiles ActiveProfile >/dev/null 2>&1 &&
+     ! busctl --system get-property net.hadess.PowerProfiles /net/hadess/PowerProfiles \
+       net.hadess.PowerProfiles ActiveProfile >/dev/null 2>&1; then
+    printf 'Warning: no power-profiles service; the power profile controls stay empty. Fix with:\n  sudo dnf install tuned-ppd && sudo systemctl enable --now tuned tuned-ppd\n' >&2
+  fi
+}
+check_fedora
+
 plasma_eval() {
   local script="$1"
   # Fedora's Qt 6 qdbus is qdbus-qt6 (qt6-qttools); plain qdbus there is Qt 5's.
@@ -153,13 +184,13 @@ check_plasma_modules() {
   local qml missing=() entry
   qml="$(qtpaths6 --query QT_INSTALL_QML 2>/dev/null || true)"
   [[ -n "$qml" && -d "$qml" ]] || qml=/usr/lib64/qt6/qml
-  for entry in "org/kde/plasma/networkmanagement:plasma-nm" "org/kde/bluezqt:bluez-qt" \
+  for entry in "org/kde/plasma/networkmanagement:plasma-nm" "org/kde/bluezqt:kf6-bluez-qt" \
                "org/kde/plasma/private/volume:plasma-pa" "org/kde/plasma/private/brightnesscontrolplugin:powerdevil" \
                "org/kde/ksysguard/sensors:libksysguard" "org/kde/plasma/workspace/dbus:plasma-workspace"; do
     [[ -d "$qml/${entry%%:*}" ]] || missing+=("${entry##*:}")
   done
   if (( ${#missing[@]} )); then
-    printf 'Warning: missing Plasma components (install for full island controls): %s\n' "${missing[*]}" >&2
+    printf 'Warning: missing Plasma components (install for full island controls):\n  sudo dnf install %s\n' "${missing[*]}" >&2
   fi
 }
 check_plasma_modules
