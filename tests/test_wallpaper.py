@@ -20,7 +20,7 @@ class WallpaperTests(unittest.TestCase):
                 (walls / (mode + '.jpeg')).write_bytes(b'fixture')
             bin_dir = base / 'bin'
             bin_dir.mkdir()
-            mock = bin_dir / 'qdbus6'
+            mock = bin_dir / 'qdbus-qt6'
             mock.write_text('#!/bin/sh\nprintf "%s" "$4" > "$NOTHING_SCRIPT"\n')
             mock.chmod(0o755)
             env = dict(os.environ, XDG_DATA_HOME=str(base / 'data'),

@@ -79,7 +79,7 @@ Rectangle {
             label: Cfg.t("CLIPBOARD")
             onClicked: {
                 Backend.dismissRequested();
-                Exec.run("qdbus6 org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component.invokeShortcut show-on-mouse-pos");
+                Exec.run("qdbus-qt6 org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component.invokeShortcut show-on-mouse-pos");
             }
         }
     }

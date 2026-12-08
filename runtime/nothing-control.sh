@@ -13,13 +13,9 @@ fi
 
 plasma_eval() {
   local script="$1"
-  if command -v qdbus6 >/dev/null 2>&1; then
-    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script"
-  elif command -v qdbus >/dev/null 2>&1; then
-    qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script"
-  else
-    return 127
-  fi
+  # Fedora's Qt 6 qdbus is qdbus-qt6 (qt6-qttools); plain qdbus there is Qt 5's.
+  command -v qdbus-qt6 >/dev/null 2>&1 || return 127
+  qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script"
 }
 
 wallpaper_uri() {
@@ -79,8 +75,8 @@ apply_lock_wallpaper() {
   kwriteconfig6 --file "$config" --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "$uri" || return $?
   kwriteconfig6 --file "$config" --group Greeter --group Wallpaper --group org.kde.image --group General --key PreviewImage "$uri" || return $?
   kwriteconfig6 --file "$config" --group Greeter --key WallpaperPlugin org.kde.image || return $?
-  if command -v qdbus6 >/dev/null 2>&1; then
-    qdbus6 org.kde.screensaver /ScreenSaver org.kde.screensaver.configure >/dev/null 2>&1 || true
+  if command -v qdbus-qt6 >/dev/null 2>&1; then
+    qdbus-qt6 org.kde.screensaver /ScreenSaver org.kde.screensaver.configure >/dev/null 2>&1 || true
   fi
 }
 
@@ -427,10 +423,10 @@ cleanup_widget_shortcuts() {
   # keys (old Nothing launchers held Alt+F1), so drop entries whose applet or
   # containment id no longer exists. Shortcuts of live widgets are untouched.
   command -v busctl >/dev/null 2>&1 || return 0
-  command -v qdbus6 >/dev/null 2>&1 || return 0
+  command -v qdbus-qt6 >/dev/null 2>&1 || return 0
   local appletsrc="$CONFIG_HOME/plasma-org.kde.plasma.desktop-appletsrc" names name id
   [[ -f "$appletsrc" ]] || return 0
-  names="$(qdbus6 org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component.shortcutNames 2>/dev/null)" || return 0
+  names="$(qdbus-qt6 org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component.shortcutNames 2>/dev/null)" || return 0
   while IFS= read -r name; do
     [[ "$name" =~ ^activate\ widget\ ([0-9]+)$ ]] || continue
     id="${BASH_REMATCH[1]}"

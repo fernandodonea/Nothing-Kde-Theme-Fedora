@@ -165,10 +165,10 @@ def refresh_running_style(config, enabled):
     saved = json.loads(saved_path.read_text()) if saved_path.exists() else {}
     style = (root / 'style.qss').read_text() if enabled else ''
     try:
-        services = subprocess.check_output(['qdbus6'], text=True, timeout=5).split()
+        services = subprocess.check_output(['qdbus-qt6'], text=True, timeout=5).split()
         for service in services:
             if not service.startswith('org.kde.dolphin-'): continue
-            cmd = ['qdbus6', service, '/MainApplication']
+            cmd = ['qdbus-qt6', service, '/MainApplication']
             current = subprocess.check_output(cmd + ['org.qtproject.Qt.QApplication.styleSheet'], text=True, timeout=5).rstrip('\n')
             if enabled:
                 if service not in saved: saved[service] = {'before': current}

@@ -24,13 +24,9 @@ fi
 
 plasma_eval() {
   local script="$1"
-  if command -v qdbus6 >/dev/null 2>&1; then
-    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" >/dev/null 2>&1 || return 1
-  elif command -v qdbus >/dev/null 2>&1; then
-    qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" >/dev/null 2>&1 || return 1
-  else
-    return 1
-  fi
+  # Fedora's Qt 6 qdbus is qdbus-qt6 (qt6-qttools); plain qdbus there is Qt 5's.
+  command -v qdbus-qt6 >/dev/null 2>&1 || return 1
+  qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" >/dev/null 2>&1 || return 1
 }
 
 
@@ -40,7 +36,7 @@ systemctl --user stop nothing-plasma-prevent-lock.service >/dev/null 2>&1 || tru
 systemctl --user stop nothing-plasma-stay-awake.service >/dev/null 2>&1 || true
 
 restore_notification_skin() {
-  if command -v qdbus6 >/dev/null 2>&1; then
+  if command -v qdbus-qt6 >/dev/null 2>&1; then
     "$ROOT/notification-skin/rollback-native.sh" || true
   fi
   python3 "$ROOT/notification-skin/restore-legacy.py"

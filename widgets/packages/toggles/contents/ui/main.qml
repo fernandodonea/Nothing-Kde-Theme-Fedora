@@ -62,7 +62,7 @@ PlasmoidItem {
             if (source === root.nightLightQuery) root.nightLightEnabled = /enabled: true/.test(data.stdout ?? "");
         }
     }
-    readonly property string nightLightQuery: "q=$(command -v qdbus6 || command -v qdbus); $q org.kde.KWin /org/kde/KWin/NightLight org.freedesktop.DBus.Properties.GetAll org.kde.KWin.NightLight"
+    readonly property string nightLightQuery: "q=$(command -v qdbus-qt6); $q org.kde.KWin /org/kde/KWin/NightLight org.freedesktop.DBus.Properties.GetAll org.kde.KWin.NightLight"
     Timer {
         interval: 10000
         repeat: true
@@ -153,7 +153,7 @@ PlasmoidItem {
         case "nightlight":
             // Not set up: switch it on in KWin's settings; set up: pause it, as Plasma's own button.
             if (!nightLightEnabled) {
-                shell.connectSource("kwriteconfig6 --file kwinrc --group NightColor --key Active true && q=$(command -v qdbus6 || command -v qdbus) && $q org.kde.KWin /KWin reconfigure");
+                shell.connectSource("kwriteconfig6 --file kwinrc --group NightColor --key Active true && q=$(command -v qdbus-qt6) && $q org.kde.KWin /KWin reconfigure");
                 nightLightEnabled = true;
             } else {
                 Brightness.NightLightInhibitor.toggleInhibition();

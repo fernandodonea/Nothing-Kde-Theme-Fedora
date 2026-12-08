@@ -22,12 +22,13 @@ if ! command -v plasmashell >/dev/null 2>&1; then
   printf 'Plasma is not installed. Nothing was changed.\n' >&2; exit 1
 fi
 # diff tells a current package from one to replace; without it every run would reinstall.
-for cmd in python3 kpackagetool6 qdbus6 diff qmlformat; do
+for cmd in python3 kpackagetool6 qdbus-qt6 diff qmlformat; do
   if [[ "$cmd" == qmlformat ]]; then
     if ! command -v qmlformat6 >/dev/null 2>&1 && ! command -v qmlformat >/dev/null 2>&1 && [[ ! -x /usr/lib/qt6/bin/qmlformat ]]; then
       printf 'Qt QML tools (qmlformat) are required to validate the adapter. No changes made.\n' >&2; exit 1
     fi
   elif ! command -v "$cmd" >/dev/null 2>&1; then
+    [[ "$cmd" == qdbus-qt6 ]] && cmd='qdbus-qt6 (sudo dnf install qt6-qttools)'
     printf 'Required command missing: %s. Nothing changed.\n' "$cmd" >&2; exit 1
   fi
 done
@@ -49,7 +50,7 @@ elif ! python3 "$ROOT/compatibility.py"; then
   exit 3
 fi
 # Require the existing native service. Never install a replacement daemon.
-if (( ! PACKAGE_ONLY )) && ! qdbus6 org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications.GetServerInformation >/dev/null 2>&1; then
+if (( ! PACKAGE_ONLY )) && ! qdbus-qt6 org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications.GetServerInformation >/dev/null 2>&1; then
   printf 'Native Plasma notifications are not responding. No changes made.\n' >&2; exit 1
 fi
 build_dir="$(mktemp -d -t nothing-kde-notifications-XXXXXXXX)"
@@ -105,13 +106,13 @@ if [[ -d "$INSTALLED" ]] && diff -qr -- "$PACKAGE" "$INSTALLED" >/dev/null; then
 fi
 # Resolve the host before installing anything.
 HOST_SCRIPT='var found=false;for(var i=0;i<panelIds.length;i++){var p=panelById(panelIds[i]);if(p&&p.type==="com.nothingplasma.panel"&&p.location==="top"){found=true;print("NOTHING_HOST:"+p.id);break}}if(!found)print("NOTHING_HOST_MISSING")'
-if (( ! PACKAGE_ONLY )) && [[ "$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$HOST_SCRIPT")" == *NOTHING_HOST_MISSING* ]]; then
+if (( ! PACKAGE_ONLY )) && [[ "$(qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$HOST_SCRIPT")" == *NOTHING_HOST_MISSING* ]]; then
   PACKAGE_ONLY=1
   printf 'No Nothing top panel yet; installing the package for the Add Panel layout.\n'
 fi
 if (( CURRENT && ! RESTART_PLASMA && ! PACKAGE_ONLY )); then
   PRESENT_SCRIPT='var found=false;for(var i=0;i<panelIds.length;i++){var p=panelById(panelIds[i]);if(!p||p.type!=="com.nothingplasma.panel"||p.location!=="top"||!p.widgets("org.kde.plasma.notifications").length)continue;var ws=p.widgets("com.nothingplasma.notificationbridge");for(var j=0;j<ws.length;j++){if(ws[j].readConfig("enabled",true)!==false)found=true}}if(found)print("NOTHING_BRIDGE_PRESENT")'
-  if [[ "$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$PRESENT_SCRIPT")" == *NOTHING_BRIDGE_PRESENT* ]]; then
+  if [[ "$(qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$PRESENT_SCRIPT")" == *NOTHING_BRIDGE_PRESENT* ]]; then
     printf 'Compatible notification package already current and attached.\n'
     exit 0
   fi
@@ -146,13 +147,13 @@ fi
 # The SNI tray strip does not host Plasma applets. The real KDE notifications
 # applet supplies screen geometry, settings and history for its Globals object.
 NATIVE_SCRIPT='for(var i=0;i<panelIds.length;i++){var p=panelById(panelIds[i]);if(p&&p.type==="com.nothingplasma.panel"&&p.location==="top"){if(!p.widgets("org.kde.plasma.notifications").length)p.addWidget("org.kde.plasma.notifications");break}}'
-qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$NATIVE_SCRIPT"
+qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$NATIVE_SCRIPT"
 # Remove only the old appearance adapter before reattaching it. Its
 # reversible bindings restore KDE immediately; the native applet stays alive.
 "$ROOT/rollback-native.sh"
 SINCE="$(date --iso-8601=seconds)"
 SCRIPT='var found=false; for (var i=0;i<panelIds.length;i++){var p=panelById(panelIds[i]);if(p&&p.type==="com.nothingplasma.panel"&&p.location==="top"){var n=p.addWidget("com.nothingplasma.notificationbridge");if(n){found=true;print("NOTHING_NOTIFICATION_BRIDGE_CREATED:"+n.id)}break}}if(!found)print("NOTHING_NOTIFICATION_BRIDGE_NOT_ATTACHED")'
-RESULT="$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$SCRIPT")"
+RESULT="$(qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$SCRIPT")"
 printf '%s\n' "$RESULT"
 if [[ "$RESULT" != *NOTHING_NOTIFICATION_BRIDGE_CREATED:* ]]; then
   printf 'No existing Nothing top panel was found. No panel was created or removed.\n' >&2; exit 1

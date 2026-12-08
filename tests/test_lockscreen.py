@@ -23,7 +23,7 @@ class LockWallpaperTests(unittest.TestCase):
             (walls / (mode + '.jpeg')).write_bytes(b'fixture')
         self.bin = self.base / 'bin'
         self.bin.mkdir()
-        qdbus = self.bin / 'qdbus6'
+        qdbus = self.bin / 'qdbus-qt6'
         qdbus.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$NOTHING_TEST_DBUS_LOG"\n')
         qdbus.chmod(0o755)
         self.log = self.base / 'dbus'

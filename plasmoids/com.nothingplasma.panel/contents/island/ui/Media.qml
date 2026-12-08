@@ -47,7 +47,7 @@ QtObject {
     function findThumbnail() {
         const title = root.track;
         if (Backend.preview || !title || (root.player?.artUrl ?? "")) return;
-        Exec.run("t=" + Exec.quote(title) + "; q=$(command -v qdbus6 || command -v qdbus) || exit 0; "
+        Exec.run("t=" + Exec.quote(title) + "; q=$(command -v qdbus-qt6) || exit 0; "
             + "for s in $($q | grep -o 'org\\.mpris\\.MediaPlayer2\\.[^ ]*'); do "
             + "m=$($q \"$s\" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player.Metadata 2>/dev/null) || continue; "
             + "printf '%s\\n' \"$m\" | grep -qxF \"xesam:title: $t\" && { printf '%s\\n' \"$m\" | grep '^xesam:url: '; exit 0; }; done",

@@ -19,7 +19,7 @@ actions = {'activate': '', 'inactive': 'workspace.activeWindow = null;', 'maximi
            'close': 'w.closeWindow();'}
 code = 'for (const w of workspace.windowList()) { if (w.pid === ' + str(args.pid) + ') { workspace.activeWindow = w; ' + actions[args.action] + ' break; } }'
 def dbus(*tail):
-    return subprocess.run(['qdbus6', 'org.kde.KWin', *tail], check=True, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(['qdbus-qt6', 'org.kde.KWin', *tail], check=True, capture_output=True, text=True).stdout.strip()
 with tempfile.TemporaryDirectory(prefix='nothing-appearance-action-') as directory:
     source = Path(directory) / 'action.js'; source.write_text(code)
     name = 'nothing-appearance-action-' + str(args.pid)

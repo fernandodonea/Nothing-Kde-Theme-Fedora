@@ -72,7 +72,7 @@ class InstallerTests(unittest.TestCase):
         self.mock('sleep', 'exit 0')
         self.mock('systemctl', 'case "$*" in *restart*) exit "${RESTART_EXIT:-0}";; *MainPID*) echo 4242;; esac')
         self.mock('journalctl', 'if [ "${ACTIVATION_FAIL:-0}" = 0 ]; then echo NOTHING_NOTIFICATION_BRIDGE_ACTIVE:true; fi')
-        self.mock('qdbus6', '''case "$*" in
+        self.mock('qdbus-qt6', '''case "$*" in
 *GetServerInformation*) exit "${SERVER_EXIT:-0}";;
 *NOTHING_BRIDGE_PRESENT*) if [ "${BRIDGE_PRESENT:-0}" = 1 ]; then echo NOTHING_BRIDGE_PRESENT; fi;;
 *NOTHING_HOST_MISSING*) echo NOTHING_HOST:1;;

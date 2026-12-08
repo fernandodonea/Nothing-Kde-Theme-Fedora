@@ -25,7 +25,7 @@ def write(key,value):
 
 def configure(values):
     for key,value in values.items(): write(key,value)
-    run('qdbus6','org.kde.KWin','/KWin','org.kde.KWin.reconfigure')
+    run('qdbus-qt6','org.kde.KWin','/KWin','org.kde.KWin.reconfigure')
     time.sleep(.4)
 
 def main():

@@ -129,14 +129,14 @@ def set_owned(state, key, value):
 def notify(style=False):
     run('dbus-send', '--session', '--type=signal', '/KGlobalSettings',
         'org.kde.KGlobalSettings.notifyChange', 'int32:' + ('2' if style else '0'), 'int32:0', check=False)
-    run('qdbus6', 'org.kde.KWin', '/KWin', 'org.kde.KWin.reconfigure', check=False)
+    run('qdbus-qt6', 'org.kde.KWin', '/KWin', 'org.kde.KWin.reconfigure', check=False)
 
 
 def reload_decoration():
     """KWin keeps a decoration's QML in memory while any window uses it, so new
     files load only after every Glassy decoration is gone: switch away and back."""
     if read(LIBRARY) != 'org.kde.kwin.aurorae' or read(THEME) != 'org.glassy.decoration': return
-    reconfigure = ('qdbus6', 'org.kde.KWin', '/KWin', 'org.kde.KWin.reconfigure')
+    reconfigure = ('qdbus-qt6', 'org.kde.KWin', '/KWin', 'org.kde.KWin.reconfigure')
     try:
         write(LIBRARY, 'org.kde.breeze')
         run(*reconfigure, check=False)
@@ -269,7 +269,7 @@ def notification_session():
     # The bus address stays the same across login/reboot. Scope replacement IDs
     # to the actual bus AND notification server instance, not that reused path.
     try:
-        base = ('qdbus6', 'org.freedesktop.DBus', '/org/freedesktop/DBus')
+        base = ('qdbus-qt6', 'org.freedesktop.DBus', '/org/freedesktop/DBus')
         bus = run(*base, 'org.freedesktop.DBus.GetId').stdout.strip()
         owner = run(*base, 'org.freedesktop.DBus.GetNameOwner', 'org.freedesktop.Notifications').stdout.strip()
         return bus + '/' + owner

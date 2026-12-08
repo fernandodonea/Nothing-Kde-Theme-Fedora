@@ -121,7 +121,7 @@ Row {
     }
     SquareButton {
         icon: "lock"
-        onActivated: Exec.run("qdbus6 org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.Lock")
+        onActivated: Exec.run("loginctl lock-session")
     }
     SquareButton {
         icon: Notifs.muted ? "notifications_off" : "notifications"
