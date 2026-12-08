@@ -102,7 +102,11 @@ PlasmoidItem {
 
     // The busier GPU; the awake discrete card's temperature, else the integrated one's.
     readonly property real gpuPercent: Math.max(root.discrete.usage, Number(integratedUsage.value) || 0, 0)
-    readonly property real gpuTemperature: root.discrete.awake && root.discrete.temp > 0 ? root.discrete.temp : Number(integratedTemp.value) || 0
+    // Integrated Intel graphics (xe, i915) have no temperature sensor: ksystemstats
+    // reports 0. The GPU shares the processor's die, so its temperature is the CPU's.
+    readonly property real integratedTemperature: Number(integratedTemp.value) > 0 ? Number(integratedTemp.value)
+        : root.integratedVendor ? Number(temperature.value) || 0 : 0
+    readonly property real gpuTemperature: root.discrete.awake && root.discrete.temp > 0 ? root.discrete.temp : root.integratedTemperature
     function percent(key) {
         return Number(key === "cpu" ? cpu.value : key === "gpu" ? root.gpuPercent : key === "memory" ? memory.value : disk.value) || 0;
     }
