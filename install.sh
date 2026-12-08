@@ -267,8 +267,30 @@ install_dir "$ROOT/plasma/desktoptheme/NothingPlasmaDark" "$DATA_HOME/plasma/des
 install_dir "$ROOT/plasma/desktoptheme/NothingPlasmaLight" "$DATA_HOME/plasma/desktoptheme/NothingPlasmaLight"
 install_dir "$ROOT/plasma/look-and-feel/com.nothingplasma.dark" "$DATA_HOME/plasma/look-and-feel/com.nothingplasma.dark"
 install_dir "$ROOT/plasma/look-and-feel/com.nothingplasma.light" "$DATA_HOME/plasma/look-and-feel/com.nothingplasma.light"
-[[ -f "$DATA_HOME/color-schemes/NothingPlasmaDark.colors" ]] || cp -a "$ROOT/color-schemes/NothingPlasmaDark.colors" "$DATA_HOME/color-schemes/"
-[[ -f "$DATA_HOME/color-schemes/NothingPlasmaLight.colors" ]] || cp -a "$ROOT/color-schemes/NothingPlasmaLight.colors" "$DATA_HOME/color-schemes/"
+# Upgrades bring the shipped schemes up to date; "accent init" below puts the
+# accent back. A scheme edited beyond its name and accent is backed up first.
+install_color_scheme() {
+  local name="$1" dst="$DATA_HOME/color-schemes/$1.colors" backup
+  if [[ -f "$dst" ]] && ! python3 - "$ROOT/color-schemes/$name.colors" "$dst" <<'PYSAME'
+import configparser, sys
+# The keys nothing-control.sh rewrites with the accent, and the name install.sh sets.
+ACCENT = {'Colors:Selection': {'backgroundnormal', 'backgroundalternate'}}
+COMMON = {'decorationfocus', 'decorationhover', 'foregroundactive', 'foregroundlink', 'name'}
+def load(path):
+    config = configparser.ConfigParser(interpolation=None, strict=False)
+    config.read(path, encoding='utf-8')
+    return {s: {k: v for k, v in config[s].items() if k not in COMMON | ACCENT.get(s, set())} for s in config.sections()}
+sys.exit(0 if load(sys.argv[1]) == load(sys.argv[2]) else 1)
+PYSAME
+  then
+    backup="$DATA_HOME/nothing-plasma/backups/color-schemes-$(date +%Y%m%d-%H%M%S)"
+    mkdir -p "$backup" && cp -p "$dst" "$backup/"
+    printf 'Your edited %s scheme was replaced; the old one is in %s\n' "$name" "$backup"
+  fi
+  install -m 0644 "$ROOT/color-schemes/$name.colors" "$dst"
+}
+install_color_scheme NothingPlasmaDark
+install_color_scheme NothingPlasmaLight
 if command -v kwriteconfig6 >/dev/null; then
   for title in Dark Light; do
     kwriteconfig6 --file "$DATA_HOME/color-schemes/NothingPlasma${title}.colors" --group General --key Name "Nothing KDE $title"
