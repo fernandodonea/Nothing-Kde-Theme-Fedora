@@ -19,7 +19,11 @@ Item {
     property bool gpuAsleep: false
     readonly property bool gpuAvailable: gpuId !== ""
     readonly property int gpuPercent: gpuAvailable && !gpuAsleep && root.ready(gpuUsage) ? Math.round(gpuUsage.value) : -1
-    readonly property int gpuTemperature: gpuAvailable && !gpuAsleep && root.ready(gpuTemp) && gpuTemp.value > 0 ? Math.round(gpuTemp.value) : -1
+    // Integrated Intel graphics have no sensor (ksystemstats reports 0); they
+    // share the processor's die, so without a discrete card the CPU's stands in.
+    readonly property int gpuTemperature: !gpuAvailable || gpuAsleep ? -1
+        : root.ready(gpuTemp) && gpuTemp.value > 0 ? Math.round(gpuTemp.value)
+        : !discreteVendor ? temperature : -1
     // Vendor of the discrete GPU from sysfs, used to find its ksystemstats id.
     property string discreteVendor: ""
 

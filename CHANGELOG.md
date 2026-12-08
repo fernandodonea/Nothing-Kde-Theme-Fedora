@@ -22,8 +22,8 @@ candidates are `X.Y.Z-rcN`. The format follows [Keep a Changelog](https://keepac
   scheme you edited beyond its accent is backed up before it is replaced.
 
 ### Fixed
-- System Monitor shows a GPU temperature for integrated Intel graphics, which have no sensor
-  of their own: the processor's, whose die they share.
+- System Monitor and the island show a GPU temperature for integrated Intel graphics, which
+  have no sensor of their own: the processor's, whose die they share.
 - A power profile name the daemon does not know is reported as `unknown-profile`.
 - The font tests are skipped, not failed, without `python3-fonttools`.
 
